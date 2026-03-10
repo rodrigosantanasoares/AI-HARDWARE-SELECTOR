@@ -11,11 +11,8 @@ function ComparePage() {
 
   const selectedIds = location.state?.selectedIds || [];
 
-  useEffect(() => {
-    fetchHardwares();
-  }, []);
-
-  const fetchHardwares = async () => {
+useEffect(() => {
+  const fetchData = async () => {
     try {
       const response = await hardwareService.getAll();
       const filtered = response.data.filter(hw => selectedIds.includes(hw.id));
@@ -26,6 +23,9 @@ function ComparePage() {
       setLoading(false);
     }
   };
+
+  fetchData();
+}, [selectedIds]);
 
   if (loading) {
     return (
