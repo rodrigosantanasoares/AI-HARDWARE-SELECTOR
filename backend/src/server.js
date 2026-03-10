@@ -13,6 +13,9 @@ app.use(express.json());
 // Servir arquivos estáticos (imagens)
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+// Adicionar ANTES das outras rotas
+app.use('/api/setup', require('./routes/setup.routes'));
+
 // Rotas
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/hardware', require('./routes/hardware.routes'));
