@@ -3,9 +3,11 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
-// Páginas (você vai criar essas)
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
+import CatalogPage from './pages/CatalogPage';
+import ComparePage from './pages/ComparePage';
+import WizardPage from './pages/WizardPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 
 function App() {
@@ -15,8 +17,10 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/wizard" element={<WizardPage />} />
           
-          {/* Rotas protegidas (apenas admin) */}
           <Route
             path="/admin"
             element={
@@ -26,7 +30,6 @@ function App() {
             }
           />
           
-          {/* Redirecionar rotas desconhecidas */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
