@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 // Middleware para verificar se o usuário está autenticado
-const authMiddleware = (req, res, next) => {
+const authenticate = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
     
@@ -28,7 +28,7 @@ const authMiddleware = (req, res, next) => {
 
       req.userId = decoded.id;
       req.userEmail = decoded.email;
-      req.userRole = decoded.role;
+      req.isAdmin = decoded.is_admin;  // CORRIGIDO: usa is_admin em vez de role
 
       return next();
     });
@@ -39,11 +39,11 @@ const authMiddleware = (req, res, next) => {
 };
 
 // Middleware para verificar se o usuário é admin
-const isAdmin = (req, res, next) => {
-  if (req.userRole !== 'admin') {
+const requireAdmin = (req, res, next) => {
+  if (!req.isAdmin) {  // CORRIGIDO: verifica is_admin (boolean)
     return res.status(403).json({ error: 'Acesso negado. Apenas administradores.' });
   }
   next();
 };
 
-module.exports = { authMiddleware, isAdmin };
+module.exports = { authenticate, requireAdmin };

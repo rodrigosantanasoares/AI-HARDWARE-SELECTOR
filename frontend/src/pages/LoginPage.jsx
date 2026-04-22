@@ -93,15 +93,6 @@ function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <p className="text-sm text-gray-600 text-center">
-              Credenciais padrão: <br />
-              <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
-                admin@hardware.com / admin123
-              </span>
-            </p>
-          </div>
-
           <div className="mt-4">
             <button
               onClick={() => navigate('/')}

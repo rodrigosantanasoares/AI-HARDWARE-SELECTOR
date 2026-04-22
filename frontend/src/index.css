@@ -1,17 +1,46 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@import './animations.css';
+
+:root {
+  --color-primary: #06b6d4;
+  --color-primary-dark: #0891b2;
+  --color-bg-dark: #1e293b;
+  --color-bg-darker: #0f172a;
+  --color-text-light: #f1f5f9;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f8fafc;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* ── Print styles for Compare PDF export ── */
+@media print {
+  .no-print { display: none !important; }
+
+  body { background: white; font-family: 'Inter', sans-serif; }
+
+  nav, .sticky { display: none !important; }
+
+  .print-page {
+    padding: 24px;
+    max-width: 100%;
+  }
+
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #e2e8f0; padding: 8px 12px; }
+  th { background: #f8fafc; }
+
+  .bg-green-50 { background-color: #f0fdf4 !important; }
+  .text-green-800 { color: #166534 !important; }
+}

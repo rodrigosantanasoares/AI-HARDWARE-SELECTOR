@@ -7,13 +7,5 @@ export const authService = {
 
   verify: async () => {
     return await api.get('/api/auth/verify');
-  },
-
-  register: async (email, senha, nome, role = 'user') => {
-    return await api.post('/api/auth/register', { email, senha, nome, role });
-  },
-
-  createFirstAdmin: async (email, senha, nome) => {
-    return await api.post('/api/auth/first-admin', { email, senha, nome });
   }
 };

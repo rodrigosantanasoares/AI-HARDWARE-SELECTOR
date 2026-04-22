@@ -1,16 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
-const { authMiddleware, isAdmin } = require('../middlewares/auth.middleware');
+const { authenticate } = require('../middlewares/auth.middleware');
 
-// Rotas públicas
+// Rota de login
 router.post('/login', authController.login);
-router.post('/first-admin', authController.createFirstAdmin);
 
-// Rotas protegidas
-router.get('/verify', authMiddleware, authController.verify);
-
-// Rotas admin
-router.post('/register', authMiddleware, isAdmin, authController.register);
+// Verificar token (protegida)
+router.get('/verify', authenticate, authController.verify);
 
 module.exports = router;

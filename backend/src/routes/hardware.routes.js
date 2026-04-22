@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const hardwareController = require('../controllers/hardware.controller');
-const { authMiddleware, isAdmin } = require('../middlewares/auth.middleware');
+const { authenticate, requireAdmin } = require('../middlewares/auth.middleware');
 const { uploadSingle } = require('../middlewares/upload.middleware');
 
 // Rotas públicas
@@ -12,22 +12,22 @@ router.get('/:id', hardwareController.getById);
 
 // Rotas protegidas (admin)
 router.post('/', 
-  authMiddleware, 
-  isAdmin, 
+  authenticate, 
+  requireAdmin, 
   uploadSingle,
   hardwareController.create
 );
 
 router.put('/:id', 
-  authMiddleware, 
-  isAdmin, 
+  authenticate, 
+  requireAdmin, 
   uploadSingle,
   hardwareController.update
 );
 
 router.delete('/:id', 
-  authMiddleware, 
-  isAdmin, 
+  authenticate, 
+  requireAdmin, 
   hardwareController.delete
 );
 

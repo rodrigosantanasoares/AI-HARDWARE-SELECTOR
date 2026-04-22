@@ -45,7 +45,8 @@ exports.search = async (req, res) => {
       suporte_slm,
       preco_max,
       fabricante,
-      categoria
+      categoria,
+      dominio_principal
     } = req.query;
 
     let query = 'SELECT * FROM hardware WHERE 1=1';
@@ -81,7 +82,7 @@ exports.search = async (req, res) => {
     }
 
     if (preco_max) {
-      query += ` AND preco_usd <= $${paramIndex}`;
+      query += ` AND (preco_max_usd IS NULL OR preco_max_usd <= $${paramIndex})`;
       params.push(preco_max);
       paramIndex++;
     }
@@ -98,6 +99,12 @@ exports.search = async (req, res) => {
       paramIndex++;
     }
 
+    if (dominio_principal) {
+      query += ` AND dominio_principal = $${paramIndex}`;
+      params.push(dominio_principal);
+      paramIndex++;
+    }
+
     query += ' ORDER BY nome';
 
     const result = await db.query(query, params);
@@ -111,45 +118,61 @@ exports.search = async (req, res) => {
 // Criar novo hardware
 exports.create = async (req, res) => {
   try {
-    const {
-      nome, fabricante, categoria, npu_dedicada, npu_tops,
-      cpu_cores, cpu_freq_ghz, gpu_cores,
-      ram_gb, ram_tipo, storage_gb, storage_tipo,
-      largura_banda_gbps, interfaces, wireless,
-      consumo_watts_idle, consumo_watts_max, voltagem,
-      visao_computacional, processamento_audio, suporte_slm,
-      preco_usd, disponibilidade, datasheet_url,
-      bluetooth, wifi, dimensoes, temperatura_operacao,
-      peso_gramas, pinos_gpio
-    } = req.body;
+    const data = {
+      nome: req.body.nome,
+      fabricante: req.body.fabricante,
+      categoria: req.body.categoria,
+      image_url: req.file ? `/uploads/hardware/${req.file.filename}` : null,
+      dominio_principal: req.body.dominio_principal || null,
+      melhor_aplicacao: req.body.melhor_aplicacao || null,
+      frameworks_ia: (req.body.frameworks_ia && req.body.frameworks_ia.length > 0) ? req.body.frameworks_ia : null,
+      cpu_arquitetura: req.body.cpu_arquitetura || null,
+      cpu_cores: req.body.cpu_cores || null,
+      cpu_freq_ghz: req.body.cpu_freq_ghz || null,
+      cpu_frequencia_mhz: req.body.cpu_frequencia_mhz || null,
+      gpu_cores: req.body.gpu_cores || null,
+      gpu_arquitetura: req.body.gpu_arquitetura || null,
+      gpu_memoria_gb: req.body.gpu_memoria_gb || null,
+      npu_dedicada: req.body.npu_dedicada || false,
+      npu_tops: req.body.npu_tops || null,
+      acelerador_tipo: req.body.acelerador_tipo || null,
+      ram_gb: req.body.ram_gb || null,
+      ram_tipo: req.body.ram_tipo || null,
+      ram_expansao_max_gb: req.body.ram_expansao_max_gb || null,
+      memoria_sram_kb: req.body.memoria_sram_kb || null,
+      memoria_psram_mb: req.body.memoria_psram_mb || null,
+      storage_gb: req.body.storage_gb || null,
+      storage_tipo: req.body.storage_tipo || null,
+      storage_expansao_max_gb: req.body.storage_expansao_max_gb || null,
+      conectividade: (req.body.conectividade && req.body.conectividade.length > 0) ? req.body.conectividade : null,
+      pinos_gpio: req.body.pinos_gpio || null,
+      consumo_watts_idle: req.body.consumo_watts_idle || null,
+      consumo_watts_max: req.body.consumo_watts_max || null,
+      voltagem: req.body.voltagem || null,
+      visao_computacional: req.body.visao_computacional || false,
+      processamento_audio: req.body.processamento_audio || false,
+      suporte_slm: req.body.suporte_slm || false,
+      tinyml: req.body.tinyml || false,
+      preco_min_usd: req.body.preco_min_usd || null,
+      preco_max_usd: req.body.preco_max_usd || null,
+      interface_conexao: req.body.interface_conexao || null,
+      precisao: req.body.precisao || null,
+      compatibilidade: req.body.compatibilidade || null,
+      dimensoes: req.body.dimensoes || null,
+      temperatura_operacao: req.body.temperatura_operacao || null,
+      peso_gramas: req.body.peso_gramas || null,
+      observacoes: req.body.observacoes || null,
+      link_documentacao: req.body.link_documentacao || null,
+      datasheet_url: req.body.datasheet_url || null
+    };
 
-    const image_url = req.file ? `/uploads/hardware/${req.file.filename}` : null;
+    const columns = Object.keys(data).join(', ');
+    const values = Object.values(data);
+    const placeholders = values.map((_, i) => `$${i + 1}`).join(', ');
 
     const result = await db.query(
-      `INSERT INTO hardware (
-        nome, fabricante, categoria, image_url,
-        npu_dedicada, npu_tops, cpu_cores, cpu_freq_ghz, gpu_cores,
-        ram_gb, ram_tipo, storage_gb, storage_tipo,
-        largura_banda_gbps, interfaces, wireless,
-        consumo_watts_idle, consumo_watts_max, voltagem,
-        visao_computacional, processamento_audio, suporte_slm,
-        preco_usd, disponibilidade, datasheet_url,
-        bluetooth, wifi, dimensoes, temperatura_operacao,
-        peso_gramas, pinos_gpio
-      )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31)
-      RETURNING *`,
-      [
-        nome, fabricante, categoria, image_url,
-        npu_dedicada, npu_tops, cpu_cores, cpu_freq_ghz, gpu_cores,
-        ram_gb, ram_tipo, storage_gb, storage_tipo,
-        largura_banda_gbps, interfaces, wireless,
-        consumo_watts_idle, consumo_watts_max, voltagem,
-        visao_computacional, processamento_audio, suporte_slm,
-        preco_usd, disponibilidade, datasheet_url,
-        bluetooth, wifi, dimensoes, temperatura_operacao,
-        peso_gramas, pinos_gpio
-      ]
+      `INSERT INTO hardware (${columns}) VALUES (${placeholders}) RETURNING *`,
+      values
     );
 
     res.status(201).json({
@@ -168,6 +191,15 @@ exports.update = async (req, res) => {
     const { id } = req.params;
     const updates = req.body;
     
+    // Tratar arrays vazios
+    if (updates.frameworks_ia === '' || updates.frameworks_ia === '[]' || (Array.isArray(updates.frameworks_ia) && updates.frameworks_ia.length === 0)) {
+      updates.frameworks_ia = null;
+    }
+    if (updates.conectividade === '' || updates.conectividade === '[]' || (Array.isArray(updates.conectividade) && updates.conectividade.length === 0)) {
+      updates.conectividade = null;
+    }
+    
+    // Atualizar imagem se houver upload
     if (req.file) {
       const oldHw = await db.query('SELECT image_url FROM hardware WHERE id = $1', [id]);
       if (oldHw.rows[0]?.image_url) {
@@ -208,7 +240,6 @@ exports.update = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
-
 // Deletar hardware
 exports.delete = async (req, res) => {
   try {
@@ -246,9 +277,9 @@ exports.getStats = async (req, res) => {
         COUNT(CASE WHEN visao_computacional = true THEN 1 END) as visao_computacional,
         COUNT(CASE WHEN processamento_audio = true THEN 1 END) as processamento_audio,
         COUNT(CASE WHEN suporte_slm = true THEN 1 END) as suporte_slm,
-        AVG(preco_usd) as preco_medio,
-        MAX(preco_usd) as preco_maximo,
-        MIN(preco_usd) as preco_minimo
+        AVG(preco_min_usd) as preco_medio,
+        MAX(preco_max_usd) as preco_maximo,
+        MIN(preco_min_usd) as preco_minimo
       FROM hardware
     `);
 
