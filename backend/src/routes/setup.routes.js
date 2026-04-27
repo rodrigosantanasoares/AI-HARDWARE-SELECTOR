@@ -388,7 +388,7 @@ const hardwareItems = [
   }
 ];
 
-router.post('/initialize', async (req, res) => {
+router.all('/initialize', async (req, res) => {
   try {
     console.log('🔧 Iniciando setup do banco...');
 
